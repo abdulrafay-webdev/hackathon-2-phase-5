@@ -1,0 +1,13 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: todo-statestore
+  namespace: todo-app
+spec:
+  type: state.postgresql
+  version: v1
+  metadata:
+  - name: connectionString
+    value: "host=neon-db-postgresql.todo-app.svc.cluster.local user=todo_user password=todo_password dbname=todo_db port=5432 sslmode=disable"
+scopes:
+  - todo-backend

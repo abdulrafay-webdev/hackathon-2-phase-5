@@ -12,3 +12,5 @@ passlib[bcrypt]
 email-validator
 openai
 mcp
+dapr-ext-fastapi
+dapr-python-sdk

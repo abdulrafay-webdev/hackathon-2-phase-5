@@ -1,41 +1,31 @@
+# Default values for todo-app.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
 backend:
   replicaCount: 1
   image:
     repository: todo-backend
-    tag: latest
-    pullPolicy: Never # For Minikube local dev
+    pullPolicy: IfNotPresent # Important for Minikube local images
+    tag: "latest"
   service:
     type: ClusterIP
-    port: 80
-    targetPort: 8000
-  resources: {}
-    # limits:
-    #   cpu: 100m
-    #   memory: 128Mi
-    # requests:
-    #   cpu: 100m
-    #   memory: 128Mi
+    port: 8000
+  env:
+    DATABASE_URL: "postgresql://todo_user:todo_password@neon-db-postgresql.todo-app.svc.cluster.local:5432/todo_db"
 
 frontend:
   replicaCount: 1
   image:
     repository: todo-frontend
-    tag: latest
-    pullPolicy: Never # For Minikube local dev
+    pullPolicy: IfNotPresent
+    tag: "latest"
   service:
-    type: NodePort
-    port: 80
-    targetPort: 3000
-    nodePort: 30080
-  resources: {}
-    # limits:
-    #   cpu: 100m
-    #   memory: 128Mi
-    # requests:
-    #   cpu: 100m
-    #   memory: 128Mi
+    type: NodePort # Easier for Minikube access
+    port: 3000
+    nodePort: 30000 # Fixed port for convenience
 
-global:
-  env:
-    # Non-sensitive config
-    BACKEND_HOST: "todo-backend"
+dapr:
+  enabled: true
+  appPort: 8000
+  appProtocol: http

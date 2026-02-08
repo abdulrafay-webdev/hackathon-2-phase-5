@@ -1,0 +1,21 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: todo-pubsub
+  namespace: todo-app
+spec:
+  type: pubsub.kafka
+  version: v1
+  metadata:
+  - name: brokers
+    value: "my-cluster-kafka-bootstrap.kafka.svc.cluster.local:9092"
+  - name: authRequired
+    value: "false"
+  - name: consumerID
+    value: "todo-group"
+  - name: disableTls
+    value: "true"
+scopes:
+  - todo-backend
+  - audit-worker
+  - recurring-service

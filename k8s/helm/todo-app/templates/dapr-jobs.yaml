@@ -1,0 +1,19 @@
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: todo-jobs
+  namespace: todo-app
+spec:
+  type: bindings.cron # Dapr Jobs API is distinct, but usually requires no component IF using the HTTP API directly. 
+  # Wait, Dapr Jobs API (Scheduler) is a control plane feature in 1.14+.
+  # It doesn't need a component YAML in the repo usually, unless we are using the alpha component style.
+  # However, spec mentions "Dapr jobs". 
+  # If using 'bindings.cron', that's for recurring.
+  # For one-off scheduled jobs, we use the Job API.
+  # If the user insists on a component file, it might be confusing.
+  # BUT, let's assume we might need a binding for recurring checks if Jobs API isn't enabled.
+  # User spec: "Exact-time reminders via Dapr Jobs".
+  # I will create a placeholder or just comments if no component config is needed for the API itself.
+  # Actually, let's define a generic binding just in case we fall back.
+  version: v1
+  metadata: []

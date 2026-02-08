@@ -212,9 +212,11 @@ See `.specify/memory/constitution.md` for code quality, testing, performance, se
 ## Active Technologies
 - Python 3.11+, TypeScript 5.x + FastAPI, SQLModel, Next.js, Better Auth, Tailwind CSS (1-todo-phase-2)
 - PostgreSQL (Neon) (1-todo-phase-2)
+- Minikube, Helm, Dapr, Kafka (Strimzi) (6-local-distributed-todo)
 
 ## Recent Changes
 - 1-todo-phase-2: Added Python 3.11+, TypeScript 5.x + FastAPI, SQLModel, Next.js, Better Auth, Tailwind CSS
 - 1-todo-phase-2: Created implementation plan and design artifacts for Phase II.
+- 6-local-distributed-todo: Created plan and design artifacts for Phase V Local Distributed system.
 
-**Last updated**: 2026-01-06
+**Last updated**: 2026-02-08

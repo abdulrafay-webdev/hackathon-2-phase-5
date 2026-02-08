@@ -1,0 +1,208 @@
+openapi: 3.1.0
+info:
+  title: Todo Chatbot API
+  version: 1.0.0
+  description: API for managing tasks and reminders in Phase 5 Local Distributed System
+servers:
+  - url: http://localhost:8000
+    description: Local development server (Dapr sidecar port)
+  - url: http://todo-backend.default.svc.cluster.local:8000
+    description: In-cluster service URL
+
+paths:
+  /tasks:
+    get:
+      summary: List tasks
+      description: Returns a list of tasks with optional filtering
+      parameters:
+        - in: query
+          name: priority
+          schema:
+            type: string
+            enum: [Low, Medium, High]
+        - in: query
+          name: due_before
+          schema:
+            type: string
+            format: date-time
+        - in: query
+          name: search
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Task'
+    post:
+      summary: Create a task
+      description: Creates a new task and schedules reminders if needed
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskCreate'
+      responses:
+        '201':
+          description: Task created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+
+  /tasks/{taskId}:
+    get:
+      summary: Get a task by ID
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Task details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+        '404':
+          description: Task not found
+    put:
+      summary: Update a task
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TaskUpdate'
+      responses:
+        '200':
+          description: Task updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+    delete:
+      summary: Delete a task
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '204':
+          description: Task deleted
+
+  /tasks/{taskId}/complete:
+    post:
+      summary: Mark task as complete
+      parameters:
+        - in: path
+          name: taskId
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Task completed
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Task'
+
+components:
+  schemas:
+    Task:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        due_date:
+          type: string
+          format: date-time
+          nullable: true
+        priority:
+          type: string
+          enum: [Low, Medium, High]
+        tags:
+          type: array
+          items:
+            type: string
+        recurrence_rule:
+          type: string
+          nullable: true
+        is_complete:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    TaskCreate:
+      type: object
+      required:
+        - title
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        due_date:
+          type: string
+          format: date-time
+        priority:
+          type: string
+          enum: [Low, Medium, High]
+          default: Medium
+        tags:
+          type: array
+          items:
+            type: string
+        recurrence_rule:
+          type: string
+
+    TaskUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        due_date:
+          type: string
+          format: date-time
+        priority:
+          type: string
+          enum: [Low, Medium, High]
+        tags:
+          type: array
+          items:
+            type: string
+        recurrence_rule:
+          type: string
+        is_complete:
+          type: boolean

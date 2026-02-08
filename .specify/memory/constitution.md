@@ -1,68 +1,63 @@
 <!-- 
   Sync Impact Report:
-  - Version change: 2.0.0 → 3.0.0 (Phase IV Launch)
+  - Version change: 4.0.0 → 4.1.0 (Phase V Local Restriction)
   - Modified principles:
-    - Renamed & Expanded I: "Agentic Development" → "AI-Native DevOps" (Focus on Docker/K8s agents)
-    - Renamed & Expanded II: "Stateless AI Architecture" → "Stateless & Ephemeral Architecture" (K8s focus)
-    - Renamed V: "Secure Configuration" → "Security & Secrets Management"
-    - Retained III: "Evolutionary Implementation" (Deploying existing app)
-  - Added principles:
-    - II. Spec-Driven Infrastructure (Helm/K8s mandates)
-    - V. Observability & Debugging Readiness
-  - Removed principles:
-    - IV. Interactive User Experience (Focus shifts to Deployment UX)
-  - Templates requiring updates: 
-    - ✅ plan-template.md (Infrastructure/Helm sections)
-    - ✅ tasks-template.md (DevOps phases)
-  - Follow-up TODOs: None
+    - Renamed II: "Kubernetes-Native Deployment" → "Local-First Kubernetes" (Mandated Minikube, Prohibited Cloud)
+    - Modified I: "Event-Driven Microservices" (Specified Local Kafka Cluster)
+    - Modified VI: "Evolutionary Implementation" (Targeting Local Distributed Arch)
+  - Templates status: 
+    - ✅ plan-template.md (Compatible - generic structure)
+    - ✅ tasks-template.md (Compatible - generic structure)
+  - Follow-up TODOs: Ensure local Minikube environment has Dapr/Kafka pre-installed or installable via Helm.
 -->
 
-# Phase 4 – Todo AI Chatbot Constitution
+# Phase 5 – Todo Chatbot Constitution
 
 ## Core Principles
 
-### I. AI-Native DevOps
-**Agents First.** The primary interface for infrastructure creation and management is AI.
-- **Tooling:** Utilize **Docker AI Gordon**, **kubectl-ai**, and **kagent** for operational tasks.
-- **No Manual YAML:** Avoid writing Kubernetes manifests or Dockerfiles manually. Instruct agents to generate them from specifications.
-- **Human Role:** Architect and Auditor. Review generated infrastructure code for security and correctness.
+### I. Event-Driven Microservices
+**Decoupled & Distributed.** The system creates value through the interaction of loosely coupled services.
+- **Dapr Integration:** Use **Dapr** for all service-to-service invocation, state management, and pub/sub.
+- **Kafka Backbone:** **Kafka** (running as a local cluster) is the central nervous system for asynchronous communication.
+- **Decomposition:** Services must be independently deployable and scalable.
 
-### II. Spec-Driven Infrastructure
-Infrastructure is Code, and Code comes from Specs.
-- **Helm Standard:** All deployments must be packaged as **Helm Charts**.
-- **Definition:** Infrastructure requirements (replicas, resources, ingress) must be defined in `specs/` before `helm install`.
-- **Reproducibility:** The deployment process must be repeatable on any fresh Minikube instance.
+### II. Local-First Kubernetes
+The platform is the computer (Minikube).
+- **Minikube Mandate:** All workloads must be designed for and deployed to **Minikube**.
+- **No Cloud Deployment:** **Strictly prohibit** any deployment to public cloud providers (AWS, GCP, Azure, Vercel, Railway).
+- **Helm Standard:** All workloads must be packaged as **Helm Charts**, including Dapr annotations.
+- **Infrastructure as Code:** No manual changes. All K8s resources are defined in specs and applied via Helm.
 
-### III. Stateless & Ephemeral Architecture
-The application layout must align with Cloud Native patterns.
-- **Cattle, Not Pets:** Pods must be capable of restarting or being killed at any time without data loss.
-- **External State:** All persistence (Database) relies on **Neon PostgreSQL**. The K8s cluster treats the DB as an external resource (or strictly managed StatefulSet if local).
-- **Configuration:** Runtime config is injected via ConfigMaps and Secrets, never baked into images.
+### III. Spec-Driven Development
+Code follows Contract.
+- **No Vibe Coding:** Every feature must start with a written Specification and Plan.
+- **OpenAPI Mandatory:** All HTTP APIs must be defined via **OpenAPI** (auto-generated from code is acceptable but must be verified).
+- **Design First:** Infrastructure and data models are defined in Markdown before implementation.
 
-### IV. Security & Secrets Management
-Zero trust for local or cloud environments.
-- **Secrets Management:** Never commit secrets to Git. Use `.env` for local simulation and K8s Secrets for cluster injection.
-- **Least Privilege:** Service accounts and container permissions should be minimized (e.g., non-root users in Dockerfiles).
-- **Transparency:** Explicitly document required secrets in `quickstart.md`.
+### IV. Async & Idempotent Design
+Performance through non-blocking operations.
+- **Async I/O:** All I/O operations (DB, Network) must be asynchronous (`async def`, `await`).
+- **Idempotency:** Message consumers must handle duplicate events gracefully without data corruption.
+- **Non-blocking:** User flows (like reminders) must not block the main interaction loop.
 
-### V. Observability & Debugging Readiness
-If you can't see it, it doesn't work.
-- **Logs:** All containers must emit structured logs to stdout/stderr.
-- **Health Checks:** Implement Liveness and Readiness probes for all services.
-- **Access:** Ensure generic instructions exist for accessing logs and shells (`kubectl logs`, `kubectl exec`) for debugging.
+### V. Security & Compliance
+Secure by default, even locally.
+- **Secret Management:** Secrets are never hardcoded. Inject via **Kubernetes Secrets** accessed through **Dapr** secret stores.
+- **Internal mTLS:** All service-to-service communication must be encrypted (enabled via Dapr by default).
+- **Zero Trust:** Assume the network is hostile, even within Minikube.
 
 ### VI. Evolutionary Implementation
-**Deploy the Existing.** We are moving the Phase 3 application to the Cloud.
-- **No Rewrites:** Do not refactor application business logic unless strictly required for containerization (e.g., changing host binding to `0.0.0.0`).
-- **Compatibility:** The containerized version must match the behavior of the local dev version.
+**Deploy the Existing.** We are moving the Phase 4 application to a Local Distributed Architecture.
+- **Refactor for Local Cloud:** Refactor existing monoliths into microservices where architectural boundaries exist.
+- **Maintain Compatibility:** Ensure feature parity with the previous phase during the migration.
 
 ## Development Workflow
 
-1.  **Specify**: Define deployment requirements in `specs/`.
-2.  **Plan**: Architect the Helm Chart/K8s structure in `specs/<feature>/plan.md`.
-3.  **Task**: Break down Docker/K8s/Agent tasks in `specs/<feature>/tasks.md`.
-4.  **Implement**: Use AI Agents to generate Dockerfiles and Helm Charts.
-5.  **Verify**: Deploy to Minikube and validate via Health Checks and User scenarios.
+1.  **Specify**: Define service boundaries and Dapr components in `specs/`.
+2.  **Plan**: Architect the message flows and topics in `specs/<feature>/plan.md`.
+3.  **Task**: Break down Dapr configuration and service implementation in `specs/<feature>/tasks.md`.
+4.  **Implement**: Use AI Agents to generate Dapr-enabled Helm Charts and service code.
+5.  **Verify**: Deploy to Minikube (with Kafka/Dapr) and validate end-to-end flows.
 
 ## Governance
 
@@ -70,4 +65,4 @@ If you can't see it, it doesn't work.
 **Versioning**: Semantic Versioning. Major bumps for breaking governance changes.
 **Compliance**: All infrastructure code and plans must reference these principles.
 
-**Version**: 3.0.0 | **Ratified**: 2026-01-06 | **Last Amended**: 2026-02-05
+**Version**: 4.1.0 | **Ratified**: 2026-01-06 | **Last Amended**: 2026-02-08

@@ -16,7 +16,7 @@ export default function TodoForm({ onTodoAdded }: { onTodoAdded?: (todo: any) =>
     
     setLoading(true);
     try {
-      const { data } = await api.post("/todos", { 
+      const { data } = await api.post("/tasks", { 
         title,
         description: description || null,
         due_date: dueDate ? new Date(dueDate).toISOString() : null,
